@@ -1,0 +1,6 @@
+com/example/library/model/CreateBookRequest.class
+com/example/library/service/BookService.class
+com/example/library/LibraryApiApplication.class
+com/example/library/model/Author.class
+com/example/library/controller/BookController.class
+com/example/library/model/Book.class

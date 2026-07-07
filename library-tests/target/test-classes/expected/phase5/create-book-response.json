@@ -1,0 +1,17 @@
+{
+  "id": "${json-unit.matches:isValidUuid}",
+  "title": "Effective Java",
+  "author": {
+    "id":   "${json-unit.matches:isValidUuid}",
+    "name": "Joshua Bloch"
+  },
+  "genres":      ["Fiction", "Adventure"],
+  "publishedAt": "2023-06-01T00:00:00Z",
+  "createdAt":   "${json-unit.matches:isRecentTimestamp}",
+  "updatedAt":   "${json-unit.matches:isRecentTimestamp}",
+  "createdBy":   "ANONYMOUS_USER",
+  "rating":      4.5,
+  "available":   true,
+  "isbn":        null
+}
+
