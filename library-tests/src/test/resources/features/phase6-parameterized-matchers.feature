@@ -61,3 +61,34 @@ Feature: Phase 6 - Parameterized Custom Matchers
     #   In BOOST, this is how the same expected JSON file is reused across
     #   environments where the SERVICE_STUDY_ADMIN has different UUIDs.
 
+  Scenario: Same parameterized matcher handles multiple independent context keys in one JSON
+    # ─────────────────────────────────────────────────────────────────────────────
+    # KEY INSIGHT: One registered ContextValueMatcher instance can serve MULTIPLE
+    # placeholders in the same expected JSON — each with a DIFFERENT parameter key.
+    #
+    # The expected file create-book-response-multi-key.json contains:
+    #   "title":     "${json-unit.matches:contextValueMatcher}EXPECTED_TITLE"
+    #   "createdBy": "${json-unit.matches:contextValueMatcher}CREATED_BY_USER"
+    #                                                         ^^^^^^^^^^^^^^
+    #                                                         Two DIFFERENT keys, same matcher
+    #
+    # JSONUnit processes them in sequence:
+    #   1. setParameter("EXPECTED_TITLE")  → TestContext.get("EXPECTED_TITLE") → "Clean Code"
+    #      matches("Clean Code")           → true ✓
+    #   2. setParameter("CREATED_BY_USER") → TestContext.get("CREATED_BY_USER") → "tech-lead-99"
+    #      matches("tech-lead-99")         → true ✓
+    #
+    # CommonSteps.createBookAsUser() stores BOTH keys BEFORE the request:
+    #   TestContext.set("CREATED_BY_USER", userId)
+    #   TestContext.set("EXPECTED_TITLE",  title)
+    #
+    # BOOST parallel: a single dynamicValueMatcher registration handles ALL
+    # "${json-unit.matches:dynamicValueMatcher}KEY" placeholders in the JSON.
+    # ─────────────────────────────────────────────────────────────────────────────
+    When I create a book with title "Clean Code" by author "Robert C. Martin" as user "tech-lead-99"
+    Then the response status should be 201
+    And the response should match the Phase 6 multi-key expected file "expected/phase6/create-book-response-multi-key.json"
+    # ↑ Both "title" and "createdBy" are matched via contextValueMatcher with
+    #   different parameter keys — the title is no longer hard-coded in the expected
+    #   JSON file either! Full dynamic resolution.
+

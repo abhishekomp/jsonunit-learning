@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.example.librarytests.CucumberTestRunner
 -------------------------------------------------------------------------------
-Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.216 s -- in com.example.librarytests.CucumberTestRunner
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.044 s -- in com.example.librarytests.CucumberTestRunner

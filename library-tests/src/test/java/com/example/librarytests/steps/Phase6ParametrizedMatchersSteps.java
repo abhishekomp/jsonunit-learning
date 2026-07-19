@@ -92,5 +92,41 @@ public class Phase6ParametrizedMatchersSteps {
                 .withMatcher("contextValueMatcher", new ContextValueMatcher()) // ← parameterized!
                 .isEqualTo(expectedJson);
     }
+
+    /**
+     * Demonstrates that a SINGLE registered ContextValueMatcher instance handles
+     * MULTIPLE context keys within the same expected JSON.
+     *
+     * The expected file at expected/phase6/create-book-response-multi-key.json uses
+     * contextValueMatcher TWICE with DIFFERENT parameters:
+     *   "title":     "${json-unit.matches:contextValueMatcher}EXPECTED_TITLE"
+     *   "createdBy": "${json-unit.matches:contextValueMatcher}CREATED_BY_USER"
+     *
+     * JSONUnit processes each placeholder in sequence:
+     *   1. setParameter("EXPECTED_TITLE")  → expectedValue = TestContext.get("EXPECTED_TITLE")
+     *      matches(actualTitle)            → true ✓
+     *   2. setParameter("CREATED_BY_USER") → expectedValue = TestContext.get("CREATED_BY_USER")
+     *      matches(actualCreatedBy)        → true ✓
+     *
+     * The ONE registered instance is reused — setParameter() resets its state for each
+     * placeholder.  CommonSteps.createBookAsUser() stores BOTH keys in TestContext before
+     * the request, so both lookups succeed.
+     *
+     * BOOST parallel: multiple "${json-unit.matches:dynamicValueMatcher}KEY" placeholders
+     * in the same expected JSON file all resolve through the single registered instance.
+     */
+    @Then("the response should match the Phase 6 multi-key expected file {string}")
+    public void matchUsingMultipleParametrizedKeys(String expectedFilePath) {
+        String expectedJson = ResourceLoader.load(expectedFilePath);
+
+        // One ContextValueMatcher instance handles BOTH "EXPECTED_TITLE" and "CREATED_BY_USER"
+        // because JSONUnit calls setParameter() before each matches() call.
+        assertThatJson(state.lastResponseBody)
+                .when(TREATING_NULL_AS_ABSENT)
+                .withMatcher("isValidUuid",         new UuidMatcher())
+                .withMatcher("isRecentTimestamp",   new RecentTimestampMatcher())
+                .withMatcher("contextValueMatcher", new ContextValueMatcher()) // handles both keys!
+                .isEqualTo(expectedJson);
+    }
 }
 

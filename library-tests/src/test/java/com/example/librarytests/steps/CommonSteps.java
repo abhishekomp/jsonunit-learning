@@ -75,8 +75,11 @@ public class CommonSteps {
      */
     @When("I create a book with title {string} by author {string} as user {string}")
     public void createBookAsUser(String title, String authorName, String userId) {
-        // ← KEY step: store BEFORE the request so ContextValueMatcher can read it later
+        // ← KEY step: store BEFORE the request so ContextValueMatcher can read it later.
+        // Both values are stored so the multi-key scenario (Phase 6 Scenario 3) can use
+        // contextValueMatcher with TWO different parameter keys in the same expected JSON.
         TestContext.set("CREATED_BY_USER", userId);
+        TestContext.set("EXPECTED_TITLE",  title);   // ← stored for multi-key demo
         state.lastUserId = userId;
         createBookInternal(title, authorName, userId);
     }
